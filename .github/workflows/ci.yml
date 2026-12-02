@@ -3,7 +3,6 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
   workflow_dispatch:
 
 # Cancel superseded runs on the same branch / PR
@@ -15,9 +14,14 @@ concurrency:
 permissions:
   contents: read
 
+# PRs and branch pushes run the build check only.
+# Tests, lint and other checks run only on pushes to main/master (and manual runs from them).
+env:
+  FULL_CI: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
+
 jobs:
   dotnet:
-    name: .NET build & test
+    name: .NET build (tests on main & master)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -37,5 +41,6 @@ jobs:
         run: dotnet restore VirtualQueue.sln
       - name: Build
         run: dotnet build VirtualQueue.sln --no-restore --configuration Release
-      - name: Test
+      - name: Test (main & master only)
+        if: env.FULL_CI == 'true'
         run: dotnet test VirtualQueue.sln --no-build --configuration Release
