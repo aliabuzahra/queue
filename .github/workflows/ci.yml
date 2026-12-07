@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+# Cancel superseded runs on the same branch / PR
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege for the GITHUB_TOKEN
+permissions:
+  contents: read
+
+# PRs and branch pushes run the build check only.
+# Tests, lint and other checks run only on pushes to main/master (and manual runs from them).
+env:
+  FULL_CI: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
+
+jobs:
+  dotnet:
+    name: .NET build (tests on main & master)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/packages.lock.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Restore
+        run: dotnet restore VirtualQueue.sln
+      - name: Build
+        run: dotnet build VirtualQueue.sln --no-restore --configuration Release
+      - name: Test (main & master only)
+        if: env.FULL_CI == 'true'
+        run: dotnet test VirtualQueue.sln --no-build --configuration Release
