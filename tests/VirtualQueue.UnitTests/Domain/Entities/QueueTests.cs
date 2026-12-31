@@ -62,7 +62,7 @@ public class QueueTests
         queue.ReleaseUsers(2);
 
         // Assert
-        var releasedUsers = queue.Users.Where(u => u.Status == Domain.Enums.QueueStatus.Released);
+        var releasedUsers = queue.Users.Where(u => u.Status == VirtualQueue.Domain.Enums.QueueStatus.Released);
         releasedUsers.Should().HaveCount(2);
         queue.LastReleaseAt.Should().NotBeNull();
     }

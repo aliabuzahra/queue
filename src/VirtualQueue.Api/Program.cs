@@ -152,3 +152,6 @@ finally
 {
     Log.CloseAndFlush();
 }
+
+// Exposed so the integration tests can use WebApplicationFactory<Program>.
+public partial class Program { }

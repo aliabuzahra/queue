@@ -20,6 +20,12 @@ public class Tenant : BaseEntity
 
     public Tenant(string name, string domain)
     {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Name cannot be null or empty", nameof(name));
+
+        if (string.IsNullOrWhiteSpace(domain))
+            throw new ArgumentException("Domain cannot be null or empty", nameof(domain));
+
         Name = name;
         Domain = domain;
         ApiKey = GenerateApiKey();

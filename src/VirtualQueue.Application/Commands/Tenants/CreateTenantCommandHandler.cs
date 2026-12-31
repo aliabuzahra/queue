@@ -27,9 +27,9 @@ public class CreateTenantCommandHandler : IRequestHandler<CreateTenantCommand, T
         }
 
         var tenant = new Tenant(request.Name, request.Domain);
-        await _tenantRepository.AddAsync(tenant, cancellationToken);
+        var created = await _tenantRepository.AddAsync(tenant, cancellationToken);
         await _tenantRepository.SaveChangesAsync(cancellationToken);
 
-        return _mapper.Map<TenantDto>(tenant);
+        return _mapper.Map<TenantDto>(created);
     }
 }
